@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Service — SwiftSewa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .order-page {
+      min-height: 100vh;
+      padding: 120px 0 80px;
+    }
+
+    .order-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .order-head {
+      margin-bottom: 48px;
+    }
+
+    .order-head h1 {
+      font-family: var(--font-head);
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .order-head p {
+      font-size: 16px;
+      color: var(--text2);
+      font-weight: 300;
+    }
+
+    .form-card {
+      background: var(--bg2);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 48px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-luxury);
+      opacity: 0.8;
+    }
+
+    .form-group {
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    label {
+      display: block;
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    label span {
+      color: var(--accent);
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 400;
+      padding: 14px 18px;
+      outline: none;
+      transition: all 0.25s ease;
+      -webkit-appearance: none;
+      box-shadow: 0 1px 4px rgba(29,111,184,0.06);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      background: #f4f8fd;
+      box-shadow: 0 0 0 3px rgba(29,111,184,0.12);
+      transform: translateY(-1px);
+    }
+
+    select option {
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 36px 0;
+      position: relative;
+    }
+
+    .form-divider::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      background: var(--gradient-luxury);
+      border-radius: 50%;
+      opacity: 0.1;
+    }
+
+    .form-section-title {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 24px;
+    }
+
+    .service-select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 0;
+    }
+
+    .svc-option {
+      position: relative;
+    }
+
+    .svc-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .svc-label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 18px 20px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .svc-label:hover {
+      border-color: var(--primary-light);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      background: var(--bg2);
+    }
+
+    .svc-option input:checked+.svc-label {
+      border-color: var(--primary);
+      background: var(--accent-dim);
+      box-shadow: 0 0 0 3px rgba(29,111,184,0.12), inset 0 0 0 1px var(--primary);
+      transform: scale(1.02);
+    }
+
+    .svc-label strong {
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .svc-label small {
+      font-size: 12px;
+      color: var(--text2);
+      font-weight: 300;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 18px;
+      background: var(--gradient-luxury);
+      color: var(--bg);
+      border: none;
+      border-radius: 50px;
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-luxury);
+      margin-top: 12px;
+      box-shadow: var(--shadow-luxury);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.8s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--gradient-luxury);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+      border-color: rgba(212, 175, 55, 0.4);
+    }
+
+    .submit-btn:hover::before {
+      left: 100%;
+    }
+
+    .submit-btn:active {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: var(--shadow-md), var(--shadow-glow);
+    }
+
+    .form-note {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--text3);
+      font-weight: 300;
+    }
+
+    .wa-alt {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-top: 28px;
+      transition: var(--transition-luxury);
+      font-size: 14px;
+      color: var(--text2);
+      box-shadow: var(--shadow-md);
+    }
+
+    .wa-alt:hover {
+      border-color: rgba(212, 175, 55, 0.3);
+      color: var(--accent);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .wa-alt strong {
+      color: var(--text);
+      font-family: var(--font-head);
+      font-size: 16px;
+    }
+
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 48px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .success-msg h2 {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .success-msg p {
+      color: var(--text2);
+      font-weight: 300;
+    }
+
+    @media (max-width: 600px) {
+      .form-card {
+        padding: 32px 24px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .service-select-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="nav scrolled" id="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="logo" aria-label="SwiftSewa home">
+        <span class="logo-mark">SS</span>
+        <span class="logo-text">SwiftSewa</span>
+      </a>
+      <nav class="nav-links">
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="order-page">
+    <div class="container order-wrap">
+      <div class="order-head">
+        <div class="section-tag">Book a service</div>
+        <h1>Tell us what<br />you need today.</h1>
+        <p>Trusted by 5,000+ customers across Kathmandu Valley. Fill in details and we'll confirm your booking via WhatsApp within 5 minutes with exact quote — no surprises.</p>
+      </div>
+
+      <div class="form-card">
+        <form id="orderForm" novalidate>
+          <div class="form-section-title">Your details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full name <span>*</span></label>
+              <input type="text" id="name" name="name" placeholder="Ram Bahadur" required />
+            </div>
+            <div class="form-group">
+              <label for="phone">WhatsApp number <span>*</span></label>
+              <input type="tel" id="phone" name="phone" placeholder="98XXXXXXXX" required />
+            </div>
+          </div>
+
+          <div class="form-divider"></div>
+          <div class="form-section-title">Service type</div>
+          <div class="service-select-grid form-group">
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-delivery" value="Parcel Delivery" required />
+              <label class="svc-label" for="svc-delivery">
+                <strong>Parcel Delivery</strong>
+                <small>Documents, gifts, medicines, food parcels — same-day delivery with photo proof</small>
+                <div class="svc-rate">From <b>NPR 80</b> · Same-day</div>
+              </label>
+            </div>
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-moving" value="Mini Moving" />
+              <label class="svc-label" for="svc-moving">
+                <strong>Mini Moving</strong>
+                <small>Room shift, hostel move, office relocation — van + trained helpers included</small>
+                <div class="svc-rate">From <b>NPR 1500</b> · Van + helper</div>
+              </label>
+            </div>
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-errand" value="Errand" />
+              <label class="svc-label" for="svc-errand">
+                <strong>Errands</strong>
+                <small>Bill payments, bank queues, grocery runs, document pickup — save 2-4 hours daily</small>
+                <div class="svc-rate">From <b>NPR 100</b> · Per errand</div>
+              </label>
+            </div>
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-help" value="Local Help" />
+              <label class="svc-label" for="svc-help">
+                <strong>Local Help</strong>
+                <small>Furniture assembly, TV mounting, cleaning, event setup — background-verified helpers</small>
+                <div class="svc-rate"><b>NPR 300/hr</b> · Min. 1 hour</div>
+              </label>
+            </div>
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-heavy" value="Heavy Transport" />
+              <label class="svc-label" for="svc-heavy">
+                <strong>Heavy Transport</strong>
+                <small>Large furniture, appliances, construction materials — truck + loading team</small>
+                <div class="svc-rate">From <b>NPR 2500</b> · Truck included</div>
+              </label>
+            </div>
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-emergency" value="Emergency Delivery" />
+              <label class="svc-label" for="svc-emergency">
+                <strong>Emergency Delivery</strong>
+                <small>Urgent documents, medical supplies, critical items — 30-minute priority service</small>
+                <div class="svc-rate"><b>NPR 500</b> · Express service</div>
+              </label>
+            </div>
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-international" value="International Shipping" />
+              <label class="svc-label" for="svc-international">
+                <strong>International Shipping</strong>
+                <small>Documents, parcels worldwide — customs clearance included</small>
+                <div class="svc-rate">From <b>NPR 3500</b> · Global delivery</div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-divider"></div>
+          <div class="form-section-title">Job details</div>
+
+          <div class="form-group">
+            <label for="pickup">Pickup / start location <span>*</span></label>
+            <input type="text" id="pickup" name="pickup" placeholder="e.g. Thamel, near Hotel Marsyangdi" required />
+          </div>
+          <div class="form-group">
+            <label for="drop">Drop / destination <span>*</span></label>
+            <input type="text" id="drop" name="drop" placeholder="e.g. Baneshwor, Shree Complex" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="datetime">Preferred date & time <span>*</span></label>
+              <input type="datetime-local" id="datetime" name="datetime" required />
+            </div>
+            <div class="form-group">
+              <label for="urgency">Priority</label>
+              <select id="urgency" name="urgency">
+                <option value="standard">Standard (same day)</option>
+                <option value="express">Express (2hr window +NPR 75)</option>
+                <option value="scheduled">Scheduled (pick a time)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="notes">Item description / special notes</label>
+            <textarea id="notes" name="notes"
+              placeholder="e.g. 1 bag of clothes + 1 laptop bag. Please handle fragile items carefully."></textarea>
+          </div>
+
+          
+          <button type="submit" class="submit-btn">Submit booking request</button>
+          <p class="form-note">We'll confirm via WhatsApp within 5 minutes · Quote sent before job starts</p>
+        </form>
+
+        <div class="success-msg" id="successMsg">
+          <h2>Booking received!</h2>
+          <p>We'll WhatsApp you at the number you provided within 5 minutes to confirm your booking and quote.</p>
+          <br />
+          <a href="index.html" class="btn-secondary" style="display:inline-flex;margin-top:8px">Back to home</a>
+        </div>
+      </div>
+
+      <a href="https://wa.me/9779865750172?text=Namaste!%20I%20want%20to%20book%20a%20service." class="wa-alt"
+        target="_blank" rel="noopener">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#d4af37" aria-hidden="true">
+          <path
+            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
+          <path
+            d="M12 0C5.373 0 0 5.373 0 12c0 2.133.558 4.133 1.532 5.867L.057 23.486a.5.5 0 0 0 .616.598l5.822-1.527A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.695-.498-5.25-1.37l-.376-.214-3.9 1.023 1.04-3.793-.232-.39A10 10 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" />
+        </svg>
+        <div>
+          <strong>Prefer WhatsApp?</strong><br />
+          <span style="font-size:13px;color:var(--text2);font-weight:300">Message us directly — fastest way to get a
+            quote</span>
+        </div>
+        <span style="margin-left:auto;color:var(--accent);font-size:20px">→</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('orderForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const phone = document.getElementById('phone').value;
+      const service = document.querySelector('input[name="service"]:checked');
+      const pickup = document.getElementById('pickup').value;
+      const drop = document.getElementById('drop').value;
+      const notes = document.getElementById('notes').value;
+      
+      if (!name || !phone || !service || !pickup || !drop) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+      
+      const msg = `Namaste! New order from form:\nName: ${name}\nPhone: ${phone}\nService: ${service.value}\nPickup: ${pickup}\nDrop: ${drop}\nNotes: ${notes || 'None'}`;
+      const waUrl = `https://wa.me/9779865750172?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+    });
+  </script>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/9779865750172?text=Namaste!%20I%20want%20to%20book%20a%20service." class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.133.558 4.133 1.532 5.867L.057 23.486a.5.5 0 0 0 .616.598l5.822-1.527A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.695-.498-5.25-1.37l-.376-.214-3.9 1.023 1.04-3.793-.232-.39A10 10 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+    </svg>
+  </a>
+
+</body>
+
+</html>

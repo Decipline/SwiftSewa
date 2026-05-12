@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing — SwiftSewa</title>
+  <meta name="description" content="Transparent, upfront pricing for all SwiftSewa services. No hidden fees." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="logo" aria-label="SwiftSewa home">
+        <span class="logo-mark">SS</span>
+        <span class="logo-text">SwiftSewa</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="services.html">Services</a>
+        <a href="pricing.html" class="active">Pricing</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="pricing section" style="padding-top:120px;">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Transparent rates</div>
+        <h1 class="section-title">No surprises.<br/>Ever.</h1>
+        <p class="section-sub">Clear, upfront pricing for every service. Quote confirmed before the job begins — always.</p>
+      </div>
+      <div class="pricing-tabs" role="tablist">
+        <button class="ptab active" onclick="switchPTab('delivery',this)">📦 Delivery</button>
+        <button class="ptab" onclick="switchPTab('moving',this)">🚛 Moving</button>
+        <button class="ptab" onclick="switchPTab('errand',this)">✅ Errands</button>
+        <button class="ptab" onclick="switchPTab('help',this)">🔧 Help</button>
+      </div>
+      <div class="pricing-panels">
+        <div class="pricing-panel active" id="pt-delivery">
+          <div class="pricing-panel-intro">Bike delivery across Kathmandu Valley. Photo proof on every order. Pay on delivery.</div>
+          <div class="price-row"><div class="pr-label"><strong>Within same area</strong><span>Under 3km — e.g. Thamel to Thamel</span></div><div class="pr-price">NPR 80–100</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Cross-area delivery</strong><span>3–8km — e.g. Thamel to Baneshwor</span></div><div class="pr-price">NPR 120–150</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Far zone delivery</strong><span>8–20km — e.g. Thamel to Bhaktapur</span></div><div class="pr-price">NPR 180–250</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Express delivery (2hr window)</strong><span>Priority dispatch, any zone</span></div><div class="pr-price">+NPR 50–100</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Heavy parcel (5–10kg)</strong><span>Weight surcharge</span></div><div class="pr-price">+NPR 50</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Night delivery (8–10pm)</strong><span>Off-hours surcharge</span></div><div class="pr-price">+NPR 80</div></div>
+        </div>
+        <div class="pricing-panel" id="pt-moving">
+          <div class="pricing-panel-intro">Van + trained helpers for room, hostel, or office shifts. Careful handling guaranteed.</div>
+          <div class="price-row"><div class="pr-label"><strong>Single room (same building)</strong><span>1–2 items, 1 helper, no vehicle</span></div><div class="pr-price">NPR 500–800</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Room shift under 3km</strong><span>1 van + 1 helper</span></div><div class="pr-price">NPR 1,200–1,800</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Room shift 3–8km</strong><span>1 van + 2 helpers</span></div><div class="pr-price">NPR 2,000–3,000</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Hostel / PG full move</strong><span>Multiple bags & boxes, 1 van</span></div><div class="pr-price">NPR 2,500–4,000</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Small office relocation</strong><span>Tables, chairs, PCs, printers</span></div><div class="pr-price">NPR 4,000–8,000</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Floor surcharge (no lift)</strong><span>Per floor above ground floor</span></div><div class="pr-price">+NPR 200/floor</div></div>
+        </div>
+        <div class="pricing-panel" id="pt-errand">
+          <div class="pricing-panel-intro">We run your errands so you don't have to. Reliable, punctual, and always verified.</div>
+          <div class="price-row"><div class="pr-label"><strong>Bill payment (electricity, internet, etc.)</strong><span>1 bill, within 5km</span></div><div class="pr-price">NPR 100–150</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Document pickup & delivery</strong><span>Up to 2 stops</span></div><div class="pr-price">NPR 120–180</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Queue standing</strong><span>Bank, gov. office — up to 2 hours</span></div><div class="pr-price">NPR 200–300</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Grocery pickup</strong><span>Under 5kg, nearby market</span></div><div class="pr-price">NPR 150–200</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Multi-stop errand run</strong><span>3+ stops in a single trip</span></div><div class="pr-price">NPR 300–500</div></div>
+        </div>
+        <div class="pricing-panel" id="pt-help">
+          <div class="pricing-panel-intro">Background-checked helpers for home and office tasks. Vetted, reliable, and professional.</div>
+          <div class="price-row"><div class="pr-label"><strong>General assistance</strong><span>Lifting, moving boxes, packing</span></div><div class="pr-price">NPR 300/hr</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Furniture assembly</strong><span>Flat-pack, IKEA-style furniture</span></div><div class="pr-price">NPR 400–800</div></div>
+          <div class="price-row"><div class="pr-label"><strong>TV / shelf wall mounting</strong><span>Drill, mount & cable management</span></div><div class="pr-price">NPR 500–1,000</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Cleaning assistance</strong><span>Post-move or general cleanup</span></div><div class="pr-price">NPR 300/hr</div></div>
+          <div class="price-row"><div class="pr-label"><strong>Event setup help</strong><span>Arrangement, decoration, logistics</span></div><div class="pr-price">NPR 500–800</div></div>
+        </div>
+      </div>
+      <div class="pricing-note">
+        💳 eSewa &nbsp;·&nbsp; Khalti &nbsp;·&nbsp; Cash on delivery accepted &nbsp;·&nbsp; No hidden fees &nbsp;·&nbsp; Quote locked before every job
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="logo"><span class="logo-mark">SS</span><span class="logo-text">SwiftSewa</span></a>
+        <p>Kathmandu's trusted hyperlocal service platform.</p>
+      </div>
+      <div class="footer-links">
+        <div class="fl-col">
+          <div class="fl-title">Services</div>
+          <a href="services.html">Parcel delivery</a>
+          <a href="services.html">Mini moving</a>
+          <a href="services.html">Errands</a>
+          <a href="services.html">Local help</a>
+        </div>
+        <div class="fl-col">
+          <div class="fl-title">Quick Links</div>
+          <a href="pricing.html">Pricing</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="contact.html">Contact</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom container">
+      <p>&copy; 2025 SwiftSewa. Kathmandu Valley, Nepal.</p>
+      <p>Built with trust. Delivered with care.</p>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/9779865750172?text=Namaste!%20I%20want%20to%20book%20a%20service." class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.133.558 4.133 1.532 5.867L.057 23.486a.5.5 0 0 0 .616.598l5.822-1.527A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.695-.498-5.25-1.37l-.376-.214-3.9 1.023 1.04-3.793-.232-.39A10 10 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+    </svg>
+  </a>
+  <script>
+    function switchPTab(name, el) {
+      document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.pricing-panel').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('pt-' + name).classList.add('active');
+    }
+  </script>
+</body>
+</html>

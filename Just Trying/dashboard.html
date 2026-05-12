@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftSewa Dashboard - Track Your Orders</title>
+  <meta name="description" content="Track your SwiftSewa orders, view order history, manage bookings, and access customer support." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .dashboard-page {
+      min-height: 100vh;
+      padding: 100px 0 60px;
+      background: var(--bg);
+    }
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .dashboard-header {
+      margin-bottom: 32px;
+    }
+    .dashboard-header h1 {
+      font-family: var(--font-head);
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .dashboard-header p {
+      font-size: 16px;
+      color: var(--text2);
+      font-weight: 300;
+    }
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .user-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--gradient-luxury);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg);
+      font-family: var(--font-head);
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .user-details h3 {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .user-details p {
+      font-size: 14px;
+      color: var(--text2);
+      font-weight: 300;
+    }
+    .quick-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--accent-dim);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-number {
+      font-family: var(--font-head);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text2);
+      font-family: var(--font-body);
+      font-weight: 400;
+    }
+    .quick-actions {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .quick-actions h3 {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .action-btn {
+      padding: 12px 20px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition-luxury);
+    }
+    .action-btn:hover {
+      border-color: rgba(212,175,55,0.3);
+      color: var(--accent);
+      transform: translateX(4px);
+    }
+    .main-content {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      padding: 12px 20px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text2);
+      cursor: pointer;
+      transition: var(--transition-luxury);
+    }
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .tab:hover {
+      color: var(--accent);
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .order-item {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      transition: var(--transition-luxury);
+    }
+    .order-item:hover {
+      border-color: rgba(212,175,55,0.3);
+      box-shadow: var(--shadow-md);
+    }
+    .order-status {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .status-pending {
+      background: var(--gradient-elegant);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+    }
+    .status-confirmed {
+      background: var(--gradient-elegant);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+    }
+    .status-in-progress {
+      background: var(--gradient-luxury);
+      color: var(--bg);
+      border: 2px solid var(--luxury-gold);
+    }
+    .status-completed {
+      background: var(--accent-dim);
+      color: var(--text);
+      border: 2px solid var(--text3);
+    }
+    .order-details {
+      flex: 1;
+    }
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .order-id {
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .order-date {
+      font-size: 13px;
+      color: var(--text2);
+      font-weight: 300;
+    }
+    .order-info {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .info-row:last-child {
+      border-bottom: none;
+    }
+    .info-label {
+      font-size: 13px;
+      color: var(--text2);
+      font-weight: 400;
+    }
+    .info-value {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .order-btn {
+      padding: 8px 16px;
+      background: var(--gradient-luxury);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-luxury);
+    }
+    .order-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .order-btn.secondary {
+      background: var(--bg3);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+    .empty-text {
+      font-family: var(--font-head);
+      font-size: 18px;
+      color: var(--text2);
+      margin-bottom: 16px;
+    }
+    .empty-action {
+      padding: 12px 24px;
+      background: var(--gradient-luxury);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-luxury);
+    }
+    .empty-action:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    @media (max-width: 768px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .quick-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="logo" aria-label="SwiftSewa home">
+        <span class="logo-mark">SS</span>
+        <span class="logo-text">SwiftSewa</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dashboard-page">
+    <div class="dashboard-container">
+      <div class="dashboard-header">
+        <h1>Welcome back, Hemant!</h1>
+        <p>Track your orders, manage bookings, and access your order history all in one place.</p>
+      </div>
+
+      <div class="dashboard-grid">
+        <aside class="sidebar">
+          <div class="user-card">
+            <div class="user-info">
+              <div class="user-avatar">HJ</div>
+              <div class="user-details">
+                <h3>Hemant Jung Khadka</h3>
+                <p>+977 9865750172</p>
+              </div>
+            </div>
+            <div class="quick-stats">
+              <div class="stat-box">
+                <div class="stat-number">24</div>
+                <div class="stat-label">Total Orders</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-number">98%</div>
+                <div class="stat-label">Satisfaction</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+              <a href="order.html" class="action-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+                New Order
+              </a>
+              <a href="#" class="action-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                Settings
+              </a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="main-content">
+          <div class="tabs">
+            <button class="tab active" onclick="switchTab('active', this)">Active Orders (2)</button>
+            <button class="tab" onclick="switchTab('history', this)">Order History (22)</button>
+            <button class="tab" onclick="switchTab('upcoming', this)">Upcoming (0)</button>
+          </div>
+
+          <div id="active" class="tab-content active">
+            <div class="orders-list">
+              <div class="order-item">
+                <div class="order-status status-in-progress">IN PROGRESS</div>
+                <div class="order-details">
+                  <div class="order-header">
+                    <div class="order-id">Order #SW-2024-0156</div>
+                    <div class="order-date">Today, 2:30 PM</div>
+                  </div>
+                  <div class="order-info">
+                    <div class="info-row">
+                      <span class="info-label">Service Type:</span>
+                      <span class="info-value">Parcel Delivery</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Pickup:</span>
+                      <span class="info-value">Thamel, Kathmandu</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Drop:</span>
+                      <span class="info-value">Baneshwor, Kathmandu</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Estimated Time:</span>
+                      <span class="info-value">4:00 PM - 4:30 PM</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Rider:</span>
+                      <span class="info-value">Ramesh Sharma (Verified)</span>
+                    </div>
+                  </div>
+                  <div class="order-actions">
+                    <button class="order-btn">Track</button>
+                    <button class="order-btn secondary">Contact</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="order-item">
+                <div class="order-status status-confirmed">CONFIRMED</div>
+                <div class="order-details">
+                  <div class="order-header">
+                    <div class="order-id">Order #SW-2024-0157</div>
+                    <div class="order-date">Today, 3:45 PM</div>
+                  </div>
+                  <div class="order-info">
+                    <div class="info-row">
+                      <span class="info-label">Service Type:</span>
+                      <span class="info-value">Mini Moving</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Pickup:</span>
+                      <span class="info-value">Kirtipur, Kathmandu</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Drop:</span>
+                      <span class="info-value">Patan, Lalitpur</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Scheduled Time:</span>
+                      <span class="info-value">Tomorrow, 10:00 AM</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Team:</span>
+                      <span class="info-value">Van + 2 Helpers</span>
+                    </div>
+                  </div>
+                  <div class="order-actions">
+                    <button class="order-btn">Track</button>
+                    <button class="order-btn secondary">Modify</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          <div id="history" class="tab-content">
+            <div class="orders-list">
+              <div class="order-item">
+                <div class="order-status status-completed">COMPLETED</div>
+                <div class="order-details">
+                  <div class="order-header">
+                    <div class="order-id">Order #SW-2024-0155</div>
+                    <div class="order-date">Dec 10, 2024</div>
+                  </div>
+                  <div class="order-info">
+                    <div class="info-row">
+                      <span class="info-label">Service Type:</span>
+                      <span class="info-value">Errand</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Location:</span>
+                      <span class="info-value">New Road, Kathmandu</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Duration:</span>
+                      <span class="info-value">2 hours 15 minutes</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Cost:</span>
+                      <span class="info-value">NPR 250</span>
+                    </div>
+                  </div>
+                  <div class="order-actions">
+                    <button class="order-btn">Reorder</button>
+                    <button class="order-btn secondary">Receipt</button>
+                  </div>
+                </div>
+
+              <div class="order-item">
+                <div class="order-status status-completed">COMPLETED</div>
+                <div class="order-details">
+                  <div class="order-header">
+                    <div class="order-id">Order #SW-2024-0154</div>
+                    <div class="order-date">Dec 8, 2024</div>
+                  </div>
+                  <div class="order-info">
+                    <div class="info-row">
+                      <span class="info-label">Service Type:</span>
+                      <span class="info-value">Local Help</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Location:</span>
+                      <span class="info-value">Jawalakhel, Lalitpur</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Service:</span>
+                      <span class="info-value">TV Mounting</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Duration:</span>
+                      <span class="info-value">1 hour 30 minutes</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Cost:</span>
+                      <span class="info-value">NPR 450</span>
+                    </div>
+                  </div>
+                  <div class="order-actions">
+                    <button class="order-btn">Reorder</button>
+                    <button class="order-btn secondary">Review</button>
+                  </div>
+                </div>
+            </div>
+          </div>
+
+          <div id="upcoming" class="tab-content">
+            <div class="empty-state">
+              <div class="empty-icon">📅</div>
+              <div class="empty-text">No upcoming orders</div>
+              <a href="order.html" class="empty-action">Schedule New Order</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function switchTab(tabName, tabElement) {
+      // Remove active class from all tabs
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      // Remove active class from all tab contents
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      
+      // Add active class to clicked tab
+      tabElement.classList.add('active');
+      
+      // Show corresponding tab content
+      document.getElementById(tabName).classList.add('active');
+    }
+    
+    function sendWhatsAppMessage() {
+      const phoneNumber = '+9779865750172';
+      const message = encodeURIComponent('Namaste! I need help with my order. My name is Hemant Jung Khadka and I have a question about my recent orders.');
+      const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
+      
+      // Open WhatsApp in a new tab
+      window.open(whatsappUrl, '_blank');
+      
+      // Optional: Show confirmation
+      alert('Opening WhatsApp to contact support...');
+    }
+  </script>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/9779865750172?text=Namaste!%20I%20want%20to%20book%20a%20service." class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.133.558 4.133 1.532 5.867L.057 23.486a.5.5 0 0 0 .616.598l5.822-1.527A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.695-.498-5.25-1.37l-.376-.214-3.9 1.023 1.04-3.793-.232-.39A10 10 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+    </svg>
+  </a>
+
+</body>
+</html>
