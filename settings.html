@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — SwiftSewa</title>
+  <meta name="description" content="Manage your SwiftSewa account settings." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .settings-page {
+      padding: 120px 0 80px;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+    .settings-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .settings-header {
+      margin-bottom: 32px;
+    }
+    .settings-header h1 {
+      font-family: var(--font-head);
+      font-size: 32px;
+      color: var(--text);
+    }
+    .settings-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .settings-card h2 {
+      font-family: var(--font-head);
+      font-size: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text2);
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+    .save-btn {
+      padding: 12px 24px;
+      background: var(--gradient-luxury);
+      color: #0f172a;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-head);
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">SS</span>
+        <span class="logo-text">SwiftSewa</span>
+      </a>
+      <nav class="nav-links">
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="settings-page">
+    <div class="container settings-container">
+      <div class="settings-header">
+        <h1>Account Settings</h1>
+      </div>
+      
+      <div class="settings-card reveal">
+        <h2>Profile Information</h2>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" value="Hemant Jung Khadka" />
+        </div>
+        <div class="form-group">
+          <label>WhatsApp Number</label>
+          <input type="text" value="+977 9865750172" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="Optional" />
+        </div>
+        <button class="save-btn" onclick="alert('Settings saved successfully!')">Save Changes</button>
+      </div>
+      
+      <div class="settings-card reveal reveal-d1">
+        <h2>Preferences</h2>
+        <div class="form-group" style="display: flex; align-items: center; justify-content: space-between;">
+          <label style="margin: 0;">Receive WhatsApp Notifications</label>
+          <input type="checkbox" checked style="width: auto;" />
+        </div>
+        <div class="form-group" style="display: flex; align-items: center; justify-content: space-between;">
+          <label style="margin: 0;">Receive Email Offers</label>
+          <input type="checkbox" style="width: auto;" />
+        </div>
+        <button class="save-btn" onclick="alert('Preferences saved successfully!')">Update Preferences</button>
+      </div>
+      
+      <div style="margin-top: 32px;">
+        <a href="dashboard.html" style="color: var(--accent); text-decoration: none;">← Back to Dashboard</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>

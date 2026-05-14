@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Service — SwiftSewa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+    #map-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+    }
+    .map-container {
+      width: 90%;
+      max-width: 800px;
+      height: 70vh;
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+    .map-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10001;
+      display: flex;
+      gap: 12px;
+    }
+    .map-btn {
+      padding: 10px 20px;
+      border-radius: 20px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+    }
+    .map-btn-confirm {
+      background: var(--accent);
+      color: var(--bg);
+    }
+    .map-btn-cancel {
+      background: var(--bg2);
+      color: var(--text);
+    }
+    .location-wrapper {
+      position: relative;
+    }
+    .pick-map-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      z-index: 5;
+    }
+    .pick-map-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+    .phone-input-wrapper {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding-left: 15px;
+      transition: all 0.3s ease;
+    }
+    .phone-input-wrapper:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+    .phone-prefix {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 16px;
+      margin-right: 10px;
+      user-select: none;
+    }
+    .phone-input-wrapper input {
+      background: transparent !important;
+      border: none !important;
+      padding: 12px 15px 12px 0 !important;
+      flex: 1;
+      color: white;
+      font-family: inherit;
+      font-size: 16px;
+    }
+  </style>
+  <style>
+    .order-page {
+      min-height: 100vh;
+      padding: 120px 0 80px;
+      position: relative;
+      transform-style: preserve-3d;
+      perspective: 1000px;
+    }
+
+    .order-wrap {
+      max-width: 800px;
+      margin: 0 auto;
+      transform: translateZ(0);
+    }
+
+    .order-head {
+      margin-bottom: 48px;
+      text-align: center;
+      transform: translateZ(20px);
+    }
+
+    .order-head h1 {
+      font-family: var(--font-head);
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      color: var(--text);
+      margin-bottom: 16px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .order-head p {
+      font-size: 18px;
+      color: var(--text2);
+      font-weight: 400;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .form-card {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-2xl);
+      padding: 56px;
+      box-shadow: var(--shadow-xl);
+      position: relative;
+      overflow: hidden;
+      transform: translateZ(30px) rotateX(1deg);
+      transition: var(--transition-smooth);
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-primary);
+      border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    }
+
+    .form-card:hover {
+      transform: translateZ(40px) translateY(-5px) rotateX(0deg);
+      box-shadow: var(--shadow-xl);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    label {
+      display: block;
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    label span {
+      color: var(--accent);
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: #0f172a; /* Dark text for white background */
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 400;
+      padding: 14px 18px;
+      outline: none;
+      transition: all 0.25s ease;
+      -webkit-appearance: none;
+      box-shadow: 0 1px 4px rgba(29,111,184,0.06);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      background: #f4f8fd;
+      box-shadow: 0 0 0 3px rgba(29,111,184,0.12);
+      transform: translateY(-1px);
+    }
+
+    select option {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 36px 0;
+      position: relative;
+    }
+
+    .form-divider::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      background: var(--gradient-luxury);
+      border-radius: 50%;
+      opacity: 0.1;
+    }
+
+    .form-section-title {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 24px;
+    }
+
+    .service-select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 0;
+    }
+
+    .svc-option {
+      position: relative;
+    }
+
+    .svc-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .svc-label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 18px 20px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .svc-label:hover {
+      border-color: var(--primary-light);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      background: var(--bg2);
+    }
+
+    .svc-option input:checked+.svc-label {
+      border-color: var(--primary);
+      background: var(--accent-dim);
+      box-shadow: 0 0 0 3px rgba(29,111,184,0.12), inset 0 0 0 1px var(--primary);
+      transform: scale(1.02);
+    }
+
+    .svc-label strong {
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .svc-label small {
+      font-size: 12px;
+      color: #475569;
+      font-weight: 300;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 18px;
+      background: var(--gradient-luxury);
+      color: var(--bg);
+      border: none;
+      border-radius: 50px;
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-luxury);
+      margin-top: 12px;
+      box-shadow: var(--shadow-luxury);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.8s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--gradient-luxury);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+      border-color: rgba(212, 175, 55, 0.4);
+    }
+
+    .submit-btn:hover::before {
+      left: 100%;
+    }
+
+    .submit-btn:active {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: var(--shadow-md), var(--shadow-glow);
+    }
+
+    .form-note {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--text3);
+      font-weight: 300;
+    }
+
+    .wa-alt {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-top: 28px;
+      transition: var(--transition-luxury);
+      font-size: 14px;
+      color: var(--text2);
+      box-shadow: var(--shadow-md);
+    }
+
+    .wa-alt:hover {
+      border-color: rgba(212, 175, 55, 0.3);
+      color: var(--accent);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .wa-alt strong {
+      color: var(--text);
+      font-family: var(--font-head);
+      font-size: 16px;
+    }
+
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 48px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .success-msg h2 {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .success-msg p {
+      color: var(--text2);
+      font-weight: 300;
+    }
+
+    @media (max-width: 600px) {
+      .form-card {
+        padding: 32px 24px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .service-select-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  .form-success {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .form-success h3 {
+      color: var(--primary);
+      font-family: var(--font-head);
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+
+    .form-success p {
+      color: var(--text2);
+      font-size: 16px;
+      margin-bottom: 24px;
+    }
+
+    .order-summary {
+      background: white;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 24px 0;
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .order-summary strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    </style>
+</head>
+
+<body>
+  <header class="nav scrolled" id="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="logo" aria-label="SwiftSewa home">
+        <span class="logo-mark">SS</span>
+        <span class="logo-text">SwiftSewa</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="services.html">Services</a>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+          <a href="order.html" class="nav-btn">Booking Now</a>
+          <a href="index.html" style="font-weight: 700; color: var(--accent); font-size: 24px; line-height: 1; text-decoration: none;">←</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="order-page">
+    <div class="container order-wrap">
+      <div class="order-head">
+        <div class="section-tag">Book a service</div>
+        <h1>Tell us what<br />you need today.</h1>
+        <p>Trusted by 5,000+ customers across Kathmandu Valley. Fill in details and we'll confirm your booking via WhatsApp within 5 minutes with exact quote — no surprises.</p>
+      </div>
+
+      <div class="form-card">
+        <form id="orderForm" novalidate>
+          <div class="form-section-title">Your details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full Name <span>*</span></label>
+              <input type="text" id="name" name="name" placeholder="Your Full Name" required />
+            </div>
+            <div class="form-group">
+              <label for="phone">WhatsApp number <span>*</span></label>
+              <div class="phone-input-wrapper">
+                <span class="phone-prefix">+977</span>
+                <input type="tel" id="phone" name="phone" placeholder="98XXXXXXXX" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-divider"></div>
+          <div class="form-section-title">Service type</div>
+          <div class="service-select-grid form-group">
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-delivery" value="Parcel Delivery" required />
+              <label class="svc-label" for="svc-delivery">
+                <strong>Parcel Delivery</strong>
+                <small>Documents, gifts, medicines, food parcels — same-day delivery with photo proof</small>
+                <div class="svc-rate">Same-day service</div>
+              </label>
+            </div>
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-moving" value="Mini Moving" />
+              <label class="svc-label" for="svc-moving">
+                <strong>Mini Moving</strong>
+                <small>Room shift, hostel move, office relocation — van + trained helpers included</small>
+                <div class="svc-rate">Van + helper included</div>
+              </label>
+            </div>
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-errand" value="Errand" />
+              <label class="svc-label" for="svc-errand">
+                <strong>Errands</strong>
+                <small>Bill payments, bank queues, grocery runs, document pickup — save 2-4 hours daily</small>
+                <div class="svc-rate">Reliable errand runners</div>
+              </label>
+            </div>
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-help" value="Local Help" />
+              <label class="svc-label" for="svc-help">
+                <strong>Local Help</strong>
+                <small>Furniture assembly, TV mounting, cleaning, event setup — background-verified helpers</small>
+                <div class="svc-rate">Background-verified</div>
+              </label>
+            </div>
+
+            <div class="svc-option">
+              <input type="radio" name="service" id="svc-emergency" value="Emergency Delivery" />
+              <label class="svc-label" for="svc-emergency">
+                <strong>Emergency Delivery</strong>
+                <small>Urgent documents, medical supplies, critical items — 30-minute priority service</small>
+                <div class="svc-rate">Priority express service</div>
+              </label>
+            </div>
+            </div>
+          </div>
+
+          <div class="form-divider"></div>
+          <div class="form-section-title">Job details</div>
+
+          <div class="form-group">
+            <label for="pickup">Pickup / start location <span>*</span></label>
+            <div class="location-wrapper">
+              <input type="text" id="pickup" name="pickup" placeholder="e.g. Thamel, near Hotel Marsyangdi" required />
+              <button type="button" class="pick-map-btn" onclick="openMapPicker('pickup')" style="right: 5px; top: 50%; transform: translateY(-50%); position: absolute;">📍 Choose on Map</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="drop">Drop / destination <span>*</span></label>
+            <div class="location-wrapper">
+              <input type="text" id="drop" name="drop" placeholder="e.g. Baneshwor, Shree Complex" required />
+              <button type="button" class="pick-map-btn" onclick="openMapPicker('drop')" style="right: 5px; top: 50%; transform: translateY(-50%); position: absolute;">📍 Choose on Map</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="datetime">Preferred date & time <span>*</span></label>
+              <input type="datetime-local" id="datetime" name="datetime" required />
+            </div>
+            <div class="form-group">
+              <label for="urgency">Priority</label>
+              <select id="urgency" name="urgency">
+                <option value="standard">Standard (same day)</option>
+                <option value="express">Express (2hr window +NPR 75)</option>
+                <option value="scheduled">Scheduled (pick a time)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="notes">Item description / special notes</label>
+            <textarea id="notes" name="notes"
+              placeholder="e.g. 1 bag of clothes + 1 laptop bag. Please handle fragile items carefully."></textarea>
+          </div>
+
+          
+          <div class="price-estimate-box" id="priceEstimate" style="background: var(--bg2); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="color: var(--text2); font-weight: 500;">Estimated Service Charge:</span>
+              <span id="estPrice" style="font-size: 24px; font-weight: 700; color: var(--accent);">NPR 0</span>
+            </div>
+            <p style="font-size: 12px; color: var(--text2); margin-top: 8px;">* Final quote confirmed via WhatsApp after reviewing distance and weight.</p>
+          </div>
+
+          <button type="submit" class="submit-btn">Confirm & Send Booking to WhatsApp</button>
+          <p class="form-note">We'll confirm via WhatsApp within 5 minutes · Pay after job completion</p>
+        </form>
+
+        <div class="success-msg" id="successMsg">
+          <h2>Booking received!</h2>
+          <p>We'll WhatsApp you at the number you provided within 5 minutes to confirm your booking and quote.</p>
+          <br />
+          <a href="index.html" class="btn-secondary" style="display:inline-flex;margin-top:8px">Back to home</a>
+        </div>
+      </div>
+
+      <a href="https://wa.me/9779865750172?text=Namaste!%20I%20want%20to%20book%20a%20service." class="wa-alt"
+        target="_blank" rel="noopener">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#d4af37" aria-hidden="true">
+          <path
+            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
+          <path
+            d="M12 0C5.373 0 0 5.373 0 12c0 2.133.558 4.133 1.532 5.867L.057 23.486a.5.5 0 0 0 .616.598l5.822-1.527A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.695-.498-5.25-1.37l-.376-.214-3.9 1.023 1.04-3.793-.232-.39A10 10 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" />
+        </svg>
+        <div>
+          <strong>Prefer WhatsApp?</strong><br />
+          <span style="font-size:13px;color:var(--text2);font-weight:300">Message us directly — fastest way to get a
+            quote</span>
+        </div>
+        <span style="margin-left:auto;color:var(--accent);font-size:20px">→</span>
+      </a>
+    </div>
+  </main>
+
+  <div id="map-modal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center;">
+    <div class="modal-content" style="max-width: 950px; width: 95%; height: 85vh; padding: 0; overflow: hidden; position: relative; border-radius: 20px;">
+      <!-- Floating Search Bar -->
+      <div style="position: absolute; top: 20px; left: 20px; right: 20px; z-index: 1000; display: flex; gap: 10px; background: rgba(15, 23, 42, 0.95); padding: 8px; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+
+        <input type="text" id="map-search" placeholder="Search Kathmandu locations..." style="flex: 1; padding: 12px 15px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; font-family: var(--font-body);">
+        <button type="button" onclick="searchLocation()" style="padding: 10px 20px; background: var(--gradient-primary); border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: 600;">Search</button>
+        <button type="button" class="order-btn" onclick="confirmLocation()" style="background: var(--accent); color: white; padding: 10px 20px; border-radius: 8px; font-weight: 700; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);">Confirm Location</button>
+        <button type="button" onclick="closeMapPicker()" style="background: none; border: none; color: var(--text3); font-size: 28px; cursor: pointer; padding: 0 10px;">&times;</button>
+      </div>
+
+
+
+      <!-- Precision Crosshair Marker -->
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none;">
+        <div style="width: 30px; height: 30px; border: 2px solid var(--accent); border-radius: 50%; position: relative;">
+          <div style="position: absolute; top: 50%; left: -5px; width: 40px; height: 2px; background: var(--accent); transform: translateY(-50%);"></div>
+          <div style="position: absolute; left: 50%; top: -5px; width: 2px; height: 40px; background: var(--accent); transform: translateX(-50%);"></div>
+          <div style="position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid white;"></div>
+        </div>
+      </div>
+
+      <div id="map" style="width: 100%; height: 100%;"></div>
+
+      <div style="position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; gap: 15px;">
+
+        <button type="button" class="order-btn secondary" style="background: rgba(15, 23, 42, 0.9); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 50px; padding: 12px 25px;" onclick="closeMapPicker()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let map, marker;
+    let activeTargetField = '';
+    let selectedLatLng = null;
+    let pickupCoords = null;
+    let dropCoords = null;
+
+    function openMapPicker(fieldId) {
+      activeTargetField = fieldId;
+      document.getElementById('map-modal').style.display = 'flex';
+      setTimeout(() => {
+        initMap();
+        map.invalidateSize();
+      }, 100);
+    }
+
+    function closeMapPicker() {
+      document.getElementById('map-modal').style.display = 'none';
+    }
+
+    async function confirmLocation() {
+      if (selectedLatLng) {
+        const lat = selectedLatLng.lat;
+        const lng = selectedLatLng.lng;
+        
+        if (activeTargetField === 'pickup') pickupCoords = { lat, lng };
+        if (activeTargetField === 'drop') dropCoords = { lat, lng };
+        
+        document.getElementById(activeTargetField).value = "Fetching address...";
+        
+        try {
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+          const data = await response.json();
+          
+          if (data && data.display_name) {
+            let address = data.display_name;
+            const parts = address.split(',');
+            if (parts.length > 4) {
+              address = parts.slice(0, 4).join(',');
+            }
+            document.getElementById(activeTargetField).value = address;
+          } else {
+            document.getElementById(activeTargetField).value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+          }
+        } catch (error) {
+          console.error("Geocoding failed:", error);
+          document.getElementById(activeTargetField).value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        }
+        updateEstimate();
+      }
+      closeMapPicker();
+    }
+
+    function updateGoogleMapsLink(lat, lng) {
+      const link = document.getElementById('wa-gm-link');
+      if (link) {
+        link.href = `https://www.google.com/maps?q=${lat},${lng}`;
+      }
+    }
+
+    async function searchLocation() {
+      const query = document.getElementById('map-search').value;
+      if (!query) return;
+      
+      try {
+        const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`);
+        const data = await response.json();
+        if (data && data.length > 0) {
+          const lat = parseFloat(data[0].lat);
+          const lon = parseFloat(data[0].lon);
+          map.setView([lat, lon], 16);
+          marker.setLatLng([lat, lon]);
+          selectedLatLng = { lat, lng: lon };
+          updateGoogleMapsLink(lat, lon);
+        } else {
+          alert("Location not found. Try a more specific name.");
+        }
+      } catch (e) {
+        console.error("Search failed:", e);
+      }
+    }
+
+    function initMap() {
+      if (map) return;
+      // Default to Kathmandu
+      map = L.map('map').setView([27.7172, 85.3240], 13);
+      // Use high-precision Google-style hybrid tiles for better local detail
+      L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        attribution: '&copy; Google Maps'
+      }).addTo(map);
+
+      // Hide default marker, we use the crosshair + dynamic updates
+      marker = L.marker([27.7172, 85.3240], { opacity: 0 }).addTo(map);
+      selectedLatLng = marker.getLatLng();
+      
+      // Update selected location as map moves (Precise Center Selection)
+      map.on('move', function() {
+        const center = map.getCenter();
+        selectedLatLng = center;
+        marker.setLatLng(center);
+        updateGoogleMapsLink(center.lat, center.lng);
+      });
+
+      marker.on('dragend', function(e) {
+        selectedLatLng = marker.getLatLng();
+        updateGoogleMapsLink(selectedLatLng.lat, selectedLatLng.lng);
+      });
+      
+      // Initial link
+      updateGoogleMapsLink(27.7172, 85.3240);
+    }
+
+    function calculateDistance(c1, c2) {
+      if (!c1 || !c2) return 0;
+      const R = 6371; // km
+      const dLat = (c2.lat - c1.lat) * Math.PI / 180;
+      const dLon = (c2.lng - c1.lng) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(c1.lat * Math.PI / 180) * Math.cos(c2.lat * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    function updateEstimate() {
+      const service = document.querySelector('input[name="service"]:checked');
+      const urgency = document.getElementById('urgency').value;
+      const priceEl = document.getElementById('estPrice');
+      const distEl = document.getElementById('estDistance') || createDistEl();
+      
+      if (!service) return;
+      
+      const distance = calculateDistance(pickupCoords, dropCoords);
+      
+      if (distance > 0) {
+        distEl.textContent = `Est. Distance: ${distance.toFixed(1)} km`;
+      } else {
+        distEl.textContent = (pickupCoords && dropCoords) ? 'Same location' : '📍 Choose on map for exact quote';
+      }
+      
+      const rates = {
+        'Parcel Delivery': { base: 80, perKm: 15 },
+        'Mini Moving': { base: 1200, perKm: 120 },
+        'Errand': { base: 100, perKm: 20 },
+        'Local Help': { base: 300, perKm: 0 },
+
+        'Emergency Delivery': { base: 500, perKm: 30 }
+      };
+      
+      const rate = rates[service.value] || { base: 0, perKm: 0 };
+      let total = rate.base + (distance * rate.perKm);
+      
+      if (urgency === 'express') total += 75;
+      
+      // Add 20% buffer as requested
+      total = total * 1.2;
+      
+      priceEl.textContent = `NPR ${Math.round(total)}${service.value === 'Local Help' ? '/hr' : ''}`;
+    }
+
+    async function geocodeManual(fieldId) {
+      const val = document.getElementById(fieldId).value;
+      if (val.length < 5) return; // Too short to geocode
+      
+      try {
+        const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(val + ", Kathmandu")}&limit=1`);
+        const data = await response.json();
+        if (data && data.length > 0) {
+          const lat = parseFloat(data[0].lat);
+          const lng = parseFloat(data[0].lon);
+          if (fieldId === 'pickup') pickupCoords = { lat, lng };
+          if (fieldId === 'drop') dropCoords = { lat, lng };
+          updateEstimate();
+        }
+      } catch (e) {
+        console.error("Manual geocoding failed", e);
+      }
+    }
+
+    function createDistEl() {
+      const el = document.createElement('div');
+      el.id = 'estDistance';
+      el.style.fontSize = '12px';
+      el.style.color = 'var(--text2)';
+      el.style.marginTop = '4px';
+      const container = document.querySelector('.price-estimate-box');
+      if (container) container.appendChild(el);
+      return el;
+    }
+
+    // Auto-select service based on URL parameter
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const serviceParam = urlParams.get('service');
+      
+      if (serviceParam) {
+        const serviceRadio = document.querySelector(`input[name="service"][value="${serviceParam}"]`);
+        if (serviceRadio) {
+          serviceRadio.checked = true;
+          updateEstimate();
+        }
+      }
+
+      document.querySelectorAll('input[name="service"]').forEach(radio => {
+        radio.addEventListener('change', updateEstimate);
+      });
+      document.getElementById('urgency').addEventListener('change', updateEstimate);
+      
+      document.getElementById('pickup').addEventListener('blur', () => geocodeManual('pickup'));
+      document.getElementById('drop').addEventListener('blur', () => geocodeManual('drop'));
+    });
+
+    document.getElementById('orderForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      
+      // Get form values
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const service = document.querySelector('input[name="service"]:checked');
+      const pickup = document.getElementById('pickup').value.trim();
+      const drop = document.getElementById('drop').value.trim();
+      const datetime = document.getElementById('datetime').value.trim();
+      const notes = document.getElementById('notes').value.trim();
+      
+      // Validate all required fields strictly
+      const errors = [];
+      
+      if (!name || name.length < 2) {
+        errors.push('• Full name is required (minimum 2 characters)');
+        document.getElementById('name').style.borderColor = 'red';
+      }
+      
+      if (!phone || phone.length < 9) {
+        errors.push('• Please enter a valid phone number (at least 9 digits)');
+        document.querySelector('.phone-input-wrapper').style.borderColor = 'red';
+      }
+      
+      if (!service) {
+        errors.push('• Please select a service type');
+      }
+      
+      if (!pickup || pickup.length < 3) {
+        errors.push('• Pickup location is required');
+        document.getElementById('pickup').style.borderColor = 'red';
+      }
+      
+      if (!drop || drop.length < 3) {
+        errors.push('• Drop location is required');
+        document.getElementById('drop').style.borderColor = 'red';
+      }
+      
+      if (!datetime) {
+        errors.push('• Preferred date and time is required');
+        document.getElementById('datetime').style.borderColor = 'red';
+      }
+      
+      if (errors.length > 0) {
+        alert('Please fix the following issues:\n\n' + errors.join('\n'));
+        return false;
+      }
+      
+      const estPrice = document.getElementById('estPrice').textContent;
+      const estDistance = document.getElementById('estDistance').textContent;
+      
+      const confirmMsg = `📋 CONFIRM BOOKING DETAILS 📋\n\n👤 Name: ${name}\n📞 Phone: ${phone}\n🚚 Service: ${service.value}\n📍 Pickup: ${pickup}\n🎯 Drop: ${drop}\n📅 Date/Time: ${datetime}\n📏 Distance: ${estDistance}\n💰 Estimated Price: ${estPrice}\n📝 Notes: ${notes || 'None'}\n\n✅ Send this booking to WhatsApp?`;
+      
+      if (!confirm(confirmMsg)) {
+        return false;
+      }
+      
+      const whatsappMsg = `📋 NEW BOOKING REQUEST 📋\n\n👤 Name: ${name}\n📞 Phone: +977 ${phone}\n🚚 Service: ${service.value}\n📍 Pickup: ${pickup}\n🎯 Drop: ${drop}\n📏 Distance: ${estDistance}\n💰 Est. Price: ${estPrice}\n📅 Date/Time: ${datetime}\n📝 Notes: ${notes || 'None'}`;
+      
+      const waUrl = `https://wa.me/9779865750172?text=${encodeURIComponent(whatsappMsg)}`;
+      
+      // Open WhatsApp
+      window.location.href = waUrl;
+      
+      return true;
+    });
+  </script>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/9779865750172?text=Namaste!%20I%20want%20to%20book%20a%20service." class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.133.558 4.133 1.532 5.867L.057 23.486a.5.5 0 0 0 .616.598l5.822-1.527A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.695-.498-5.25-1.37l-.376-.214-3.9 1.023 1.04-3.793-.232-.39A10 10 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+    </svg>
+  </a>
+
+  <script src="main.js"></script>
+</body>
+</html>

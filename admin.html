@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — SwiftSewa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-page {
+      min-height: 100vh;
+      padding: 120px 0 60px;
+      background: var(--bg);
+    }
+    .admin-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      background: var(--bg2);
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+    }
+    .admin-header h1 {
+      font-family: var(--font-head);
+      font-size: 32px;
+      color: var(--text);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--primary-light);
+      margin-bottom: 8px;
+    }
+    .stat-lbl {
+      color: var(--text2);
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .admin-actions {
+      margin-bottom: 32px;
+      display: flex;
+      gap: 16px;
+    }
+    .delete-btn {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .delete-btn:hover {
+      background: #ef4444;
+      color: white;
+    }
+    .clear-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    .admin-table-wrap {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: var(--text);
+    }
+    th {
+      background: var(--bg3);
+      padding: 20px;
+      text-align: left;
+      font-size: 14px;
+      color: var(--text2);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      vertical-align: top;
+    }
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-order { background: var(--primary); color: white; }
+    .badge-msg { background: var(--accent); color: white; }
+  </style>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">SS</span>
+        <span class="logo-text">SwiftSewa Admin</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <button onclick="logout()" class="nav-btn" style="background: var(--bg3); color: white; margin-left: 15px;">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-page">
+    <div class="admin-container">
+      <div class="admin-header">
+        <div>
+          <h1>Control Panel</h1>
+          <p style="color: var(--text2);">Manage all system activity and bookings</p>
+        </div>
+        <button class="clear-btn" onclick="clearAll()">Clear All Data</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="count-total">0</div>
+          <div class="stat-lbl">Total Bookings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="count-orders" style="color: var(--luxury-gold);">0</div>
+          <div class="stat-lbl">Orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="count-msgs" style="color: var(--accent);">0</div>
+          <div class="stat-lbl">Messages</div>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID & Type</th>
+              <th>Date & Time</th>
+              <th>Details</th>
+              <th>Route / Info</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-tbody">
+            <!-- Data will be here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+  <script>
+    // Simple security check
+    if (localStorage.getItem('isAdmin') !== 'true') {
+      window.location.href = 'login.html';
+    }
+
+    function logout() {
+      localStorage.removeItem('isAdmin');
+      window.location.href = 'login.html';
+    }
+
+    function render() {
+      const tbody = document.getElementById('admin-tbody');
+      if (!window.LogManager) return;
+      
+      const logs = LogManager.getLogs();
+      
+      document.getElementById('count-total').textContent = logs.length;
+      document.getElementById('count-orders').textContent = logs.filter(l => l.type === 'order').length;
+      document.getElementById('count-msgs').textContent = logs.filter(l => l.type === 'message').length;
+
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 40px; color: var(--text3);">No records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = logs.map(log => `
+        <tr>
+          <td>
+            <div style="font-weight:700;">${log.id}</div>
+            <span class="badge ${log.type === 'order' ? 'badge-order' : 'badge-msg'}">${log.type}</span>
+          </td>
+          <td style="color: var(--text2); font-size: 13px;">
+            ${new Date(log.date).toLocaleString()}
+          </td>
+          <td>
+            ${log.type === 'order' ? `
+              <div style="font-weight:600;">${log.service}</div>
+              <div style="font-size:13px; color:var(--text3);">${log.name}</div>
+              <div style="font-size:13px; color:var(--text3);">${log.phone}</div>
+              ${log.price ? `<div style="color: var(--luxury-gold); font-weight:700; margin-top:4px;">${log.price}</div>` : ''}
+            ` : `
+              <div style="font-weight:600;">WhatsApp Click</div>
+              <div style="font-size:13px; color:var(--text3);">Source: ${log.source}</div>
+            `}
+          </td>
+          <td>
+            ${log.type === 'order' ? `
+              <div style="font-size:13px;"><strong>From:</strong> ${log.pickup}</div>
+              <div style="font-size:13px;"><strong>To:</strong> ${log.drop}</div>
+              ${log.distance ? `<div style="font-size:12px; color:var(--primary-light);">Distance: ${log.distance}</div>` : ''}
+            ` : '--'}
+          </td>
+          <td>
+            <button class="delete-btn" onclick="deleteItem('${log.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteItem(id) {
+      if(confirm('Delete this record?')) {
+        LogManager.deleteOrder(id);
+        render();
+      }
+    }
+
+    function clearAll() {
+      if(confirm('CRITICAL: Delete EVERYTHING?')) {
+        LogManager.clearLogs();
+        render();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
