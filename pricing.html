@@ -138,12 +138,67 @@
     </div>
   </footer>
 
+  <!-- Luxury Floating Booking Button -->
+  <button class="float-booking-btn" onclick="toggleBookingPopup()">
+    <i class="fas fa-calendar-check"></i>
+    <span>Book Now</span>
+  </button>
+
+  <!-- Booking Popup Overlay -->
+  <div class="booking-popup-overlay" id="bookingPopup">
+    <div class="booking-popup-content">
+      <button class="popup-close" onclick="toggleBookingPopup()">&times;</button>
+      <div class="popup-header">
+        <h2>What do you need help with?</h2>
+        <p>Choose a service to start your booking</p>
+      </div>
+      <div class="popup-options">
+        <a href="order.html?service=parcel" class="popup-option">
+          <i class="fas fa-box"></i>
+          <span>Parcel Delivery</span>
+        </a>
+        <a href="order.html?service=moving" class="popup-option">
+          <i class="fas fa-truck-loading"></i>
+          <span>Mini Moving</span>
+        </a>
+        <a href="order.html?service=errands" class="popup-option">
+          <i class="fas fa-shopping-basket"></i>
+          <span>Personal Errands</span>
+        </a>
+        <a href="contact.html" class="popup-option">
+          <i class="fas fa-headset"></i>
+          <span>Support</span>
+        </a>
+      </div>
+      <a href="order.html" class="full-booking-link">Open Full Booking Form →</a>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Button -->
   <a href="https://wa.me/9779865750172?text=Namaste!%20I%20want%20to%20book%20a%20service." class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
       <path d="M12 0C5.373 0 0 5.373 0 12c0 2.133.558 4.133 1.532 5.867L.057 23.486a.5.5 0 0 0 .616.598l5.822-1.527A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.695-.498-5.25-1.37l-.376-.214-3.9 1.023 1.04-3.793-.232-.39A10 10 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
     </svg>
   </a>
+
+  <!-- Font Awesome for Popup Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+  <script>
+    function toggleBookingPopup() {
+      const popup = document.getElementById('bookingPopup');
+      popup.classList.toggle('active');
+    }
+
+    // Close popup when clicking outside
+    window.onclick = function(event) {
+      const popup = document.getElementById('bookingPopup');
+      if (event.target == popup) {
+        popup.classList.remove('active');
+      }
+    }
+  </script>
   <script>
     function switchPTab(name, el) {
       document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));

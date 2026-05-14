@@ -401,6 +401,42 @@
     </div>
   </footer>
 
+  <!-- Luxury Floating Booking Button -->
+  <button class="float-booking-btn" onclick="toggleBookingPopup()">
+    <i class="fas fa-calendar-check"></i>
+    <span>Book Now</span>
+  </button>
+
+  <!-- Booking Popup Overlay -->
+  <div class="booking-popup-overlay" id="bookingPopup">
+    <div class="booking-popup-content">
+      <button class="popup-close" onclick="toggleBookingPopup()">&times;</button>
+      <div class="popup-header">
+        <h2>What do you need help with?</h2>
+        <p>Choose a service to start your booking</p>
+      </div>
+      <div class="popup-options">
+        <a href="order.html?service=parcel" class="popup-option">
+          <i class="fas fa-box"></i>
+          <span>Parcel Delivery</span>
+        </a>
+        <a href="order.html?service=moving" class="popup-option">
+          <i class="fas fa-truck-loading"></i>
+          <span>Mini Moving</span>
+        </a>
+        <a href="order.html?service=errands" class="popup-option">
+          <i class="fas fa-shopping-basket"></i>
+          <span>Personal Errands</span>
+        </a>
+        <a href="contact.html" class="popup-option">
+          <i class="fas fa-headset"></i>
+          <span>Support</span>
+        </a>
+      </div>
+      <a href="order.html" class="full-booking-link">Open Full Booking Form →</a>
+    </div>
+  </div>
+
   <!-- Floating WhatsApp Button -->
   <a href="https://wa.me/9779865750172?text=Namaste!%20I%20want%20to%20book%20a%20service." class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -408,6 +444,24 @@
       <path d="M12 0C5.373 0 0 5.373 0 12c0 2.133.558 4.133 1.532 5.867L.057 23.486a.5.5 0 0 0 .616.598l5.822-1.527A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.695-.498-5.25-1.37l-.376-.214-3.9 1.023 1.04-3.793-.232-.39A10 10 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
     </svg>
   </a>
+
+  <!-- Font Awesome for Popup Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+  <script>
+    function toggleBookingPopup() {
+      const popup = document.getElementById('bookingPopup');
+      popup.classList.toggle('active');
+    }
+
+    // Close popup when clicking outside
+    window.onclick = function(event) {
+      const popup = document.getElementById('bookingPopup');
+      if (event.target == popup) {
+        popup.classList.remove('active');
+      }
+    }
+  </script>
 
   <script src="main.js"></script>
 </body>
